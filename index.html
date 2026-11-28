@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ESP32 SD Image Gallery (WebSerial)</title>
+  <title>Display Changer</title>
   <style>
     body { font-family: Arial, sans-serif; text-align: center; background: #121212; color: #fff; margin: 24px auto; }
     .card { background: #1e1e1e; padding: 20px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 12px rgba(0,0,0,0.5); max-width: 580px; width: 95%; text-align: left; }
@@ -52,6 +52,7 @@
 
   <script>
     const rotLabels = ['0° (Portrait)', '90° (Landscape)', '180° (Inv. Portrait)', '270° (Inv. Landscape)'];
+    const CHUNK_SIZE = 768;
 
     let port = null;
     let writer = null;
@@ -59,6 +60,7 @@
     let writePipeClosed = null;
     let readPipeClosed = null;
     let rxBuffer = '';
+    let isUploading = false;
 
     function setStatus(msg) {
       document.getElementById('status').innerText = msg;
@@ -68,8 +70,8 @@
       const fileInput = document.getElementById('fileInput');
       const connected = Boolean(writer);
       const hasFile = Boolean(fileInput.files && fileInput.files.length > 0);
-      document.getElementById('uploadBtn').disabled = !(connected && hasFile);
-      if (hasFile) setStatus('');
+      document.getElementById('uploadBtn').disabled = !(connected && hasFile && !isUploading);
+      if (hasFile && !isUploading) setStatus('');
     }
 
     async function connectSerial() {
@@ -110,6 +112,7 @@
     }
 
     async function cleanupPortState() {
+      isUploading = false;
       try { if (reader) { await reader.cancel(); reader.releaseLock(); } } catch (_) {}
       try { if (readPipeClosed) await readPipeClosed; } catch (_) {}
       try { if (writer) { await writer.close(); writer.releaseLock(); } } catch (_) {}
@@ -133,8 +136,7 @@
 
     async function sendJson(obj) {
       if (!writer) {
-        setStatus('Not connected to ESP32-S3.');
-        return;
+        throw new Error('Not connected to ESP32-S3');
       }
       await writer.write(JSON.stringify(obj) + '\n');
     }
@@ -162,6 +164,8 @@
               } catch (e) {
                 console.warn('Bad LIST JSON:', line, e);
               }
+            } else if (line.startsWith('ACK:')) {
+              console.log('[ESP32]', line);
             } else {
               console.log('[ESP32]', line);
             }
@@ -330,23 +334,42 @@
 
     async function uploadImage() {
       const fileInput = document.getElementById('fileInput');
-      if (!fileInput.files || fileInput.files.length === 0) return;
+      if (!fileInput.files || fileInput.files.length === 0 || !writer || isUploading) return;
 
       const file = fileInput.files[0];
-      const uploadBtn = document.getElementById('uploadBtn');
-      uploadBtn.disabled = true;
-      setStatus('Preparing JPEG & sending over USB...');
+      isUploading = true;
+      document.getElementById('uploadBtn').disabled = true;
+      setStatus('Converting image to baseline JPEG...');
 
       try {
         const outName = (file.name || 'upload.jpg').replace(/\.[^.]+$/, '') + '.jpg';
         const payload = await fileToBaselineJpegBlob(file, 480, 0.85);
         const b64 = await blobToBase64(payload);
 
-        await sendJson({ cmd: 'upload', name: outName, b64 });
+        setStatus('Starting USB transfer...');
+        await sendJson({ cmd: 'upload_start', name: outName });
+
+        const totalLen = b64.length;
+        for (let offset = 0, chunkNum = 0; offset < totalLen; offset += CHUNK_SIZE, chunkNum++) {
+          if (!writer) throw new Error('Disconnected during upload');
+          const chunk = b64.slice(offset, offset + CHUNK_SIZE);
+          await sendJson({ cmd: 'upload_chunk', data: chunk });
+
+          if (chunkNum % 4 === 3) {
+            await new Promise(resolve => setTimeout(resolve, 6));
+          }
+
+          const pct = Math.min(100, Math.round(((offset + chunk.length) / Math.max(1, totalLen)) * 100));
+          setStatus('Uploading over USB... ' + pct + '%');
+        }
+
+        setStatus('Finalizing file on SD card...');
+        await sendJson({ cmd: 'upload_end' });
         fileInput.value = '';
       } catch (e) {
         setStatus('Upload failed: ' + (e && e.message ? e.message : e));
       } finally {
+        isUploading = false;
         onFileSelected();
       }
     }
