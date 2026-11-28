@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pepper's Ghost Controller</title>
+  <style>
+    body { font-family: sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
+    button { padding: 10px 16px; margin: 6px 4px 6px 0; font-size: 15px; cursor: pointer; }
+    #status { margin: 12px 0; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Ghost Display Control</h1>
+  <button id="connectBtn">Connect ESP32-S3</button>
+  <div id="status">Status: Disconnected</div>
+
+  <div id="controls" style="display:none;">
+    <h3>Animations</h3>
+    <button onclick="sendCmd('MODE:SKULL')">Skull</button>
+    <button onclick="sendCmd('MODE:FLAME')">Flame</button>
+    <button onclick="sendCmd('MODE:CLOCK')">Clock</button>
+
+    <h3>Brightness</h3>
+    <input type="range" min="10" max="255" value="200" oninput="sendCmd('BRIGHT:' + this.value)" />
+  </div>
+
+  <script>
+    let port;
+    let writer;
+
+    document.getElementById('connectBtn').addEventListener('click', async () => {
+      if (!('serial' in navigator)) {
+        alert('Use Chrome or Edge on a desktop computer to connect via USB.');
+        return;
+      }
+      try {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+        const encoder = new TextEncoderStream();
+        encoder.readable.pipeTo(port.writable);
+        writer = encoder.writable.getWriter();
+
+        document.getElementById('status').textContent = 'Status: Connected';
+        document.getElementById('controls').style.display = 'block';
+      } catch (err) {
+        document.getElementById('status').textContent = 'Status: Connection cancelled or failed';
+      }
+    });
+
+    async function sendCmd(cmd) {
+      if (!writer) return;
+      await writer.write(cmd + '\n');
+    }
+  </script>
+</body>
+</html>
