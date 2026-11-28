@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Holoprojector Bay // ESP32-S3 Gallery</title>
+  <title>Display Changer rahh</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -300,9 +300,8 @@
 <body>
   <div class="card">
     <div class="header">
-      <div class="sector-tag">SYS // ESP32-S3 HOLO-ILLUSION</div>
-      <h2>Holoprojector Bay</h2>
-      <p class="subtitle">Transmit projection frames to the Pepper's Ghost array over USB</p>
+      <div class="sector-tag">Michis Storage</div>
+      <p class="subtitle">Hier kannst deine Bilder rüber senden</p>
     </div>
 
     <button id="connectBtn" class="connect-btn" onclick="connectSerial()">Link ESP32-S3 Unit</button>
@@ -311,13 +310,13 @@
     <div id="gallerySection">
       <div class="upload-box">
         <input type="file" id="fileInput" accept="image/*,.jpg,.jpeg,.png,.bmp,.webp" onchange="onFileSelected()">
-        <p class="hint">Frames are normalized to baseline JPEG locally before chunked USB transfer.</p>
+        <p class="hint">alles sollte zu jpg werden nicht wundern.</p>
         <button id="uploadBtn" class="primary-btn" onclick="uploadImage()" disabled>Transmit & Project</button>
       </div>
 
-      <div class="section-title">Databank Storage (/sdcard)</div>
+      <div class="section-title">Storage (/sdcard)</div>
       <div id="imageList" class="img-list">
-        <p class="hint">Scanning databank...</p>
+        <p class="hint">Scanning storage...</p>
       </div>
     </div>
   </div>
