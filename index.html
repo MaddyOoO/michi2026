@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Display Changer rahh</title>
+  <title>Michis Storage</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -70,7 +70,7 @@
       display: inline-block;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--holo-cyan);
       background: var(--holo-cyan-dim);
@@ -83,16 +83,15 @@
     h2 {
       font-family: 'Orbitron', sans-serif;
       margin: 0;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      letter-spacing: 0.05em;
       color: var(--text);
     }
 
     .subtitle {
       margin: 6px 0 0;
-      font-size: 15px;
+      font-size: 15.5px;
       color: var(--muted);
     }
 
@@ -101,8 +100,7 @@
       border-radius: 8px;
       font-size: 14px;
       font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      letter-spacing: 0.04em;
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
@@ -123,7 +121,7 @@
       color: var(--holo-cyan);
       border: 1px solid var(--holo-cyan);
       font-family: 'Orbitron', sans-serif;
-      font-size: 12.5px;
+      font-size: 12px;
       box-shadow: 0 0 18px rgba(79, 209, 255, 0.14);
     }
 
@@ -172,8 +170,6 @@
       font-family: 'Rajdhani', sans-serif;
       font-weight: 700;
       font-size: 13px;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
       color: var(--holo-cyan);
       background: var(--holo-cyan-dim);
       border: 1px solid rgba(79, 209, 255, 0.35);
@@ -185,7 +181,7 @@
 
     .hint {
       margin: 9px 0 12px;
-      font-size: 13px;
+      font-size: 13.5px;
       color: var(--muted);
       text-align: center;
     }
@@ -204,8 +200,7 @@
       margin: 22px 0 12px;
       font-family: 'Orbitron', sans-serif;
       font-size: 13px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: 0.06em;
       color: var(--holo-cyan);
       border-bottom: 1px solid rgba(79, 209, 255, 0.16);
       padding-bottom: 8px;
@@ -268,8 +263,6 @@
       border: 1px solid rgba(79, 209, 255, 0.28);
       padding: 7px 9px;
       font-size: 12.5px;
-      text-transform: none;
-      letter-spacing: 0.02em;
     }
 
     .show-btn {
@@ -301,17 +294,18 @@
   <div class="card">
     <div class="header">
       <div class="sector-tag">Michis Storage</div>
+      <h2>Holo Display Bay</h2>
       <p class="subtitle">Hier kannst deine Bilder rüber senden</p>
     </div>
 
-    <button id="connectBtn" class="connect-btn" onclick="connectSerial()">Link ESP32-S3 Unit</button>
-    <div id="status" class="status-bar">LINK OFFLINE // AWAITING USB SERIAL HANDSHAKE</div>
+    <button id="connectBtn" class="connect-btn" onclick="connectSerial()">Connect ESP32-S3</button>
+    <div id="status" class="status-bar">Noch nicht verbunden • Steck das Display an und klick oben</div>
 
     <div id="gallerySection">
       <div class="upload-box">
         <input type="file" id="fileInput" accept="image/*,.jpg,.jpeg,.png,.bmp,.webp" onchange="onFileSelected()">
-        <p class="hint">alles sollte zu jpg werden nicht wundern.</p>
-        <button id="uploadBtn" class="primary-btn" onclick="uploadImage()" disabled>Transmit & Project</button>
+        <p class="hint">Alles sollte zu jpg werden, nicht wundern.</p>
+        <button id="uploadBtn" class="primary-btn" onclick="uploadImage()" disabled>Upload & Show</button>
       </div>
 
       <div class="section-title">Storage (/sdcard)</div>
@@ -342,12 +336,12 @@
       const connected = Boolean(writer);
       const hasFile = Boolean(fileInput.files && fileInput.files.length > 0);
       document.getElementById('uploadBtn').disabled = !(connected && hasFile && !isUploading);
-      if (hasFile && !isUploading) setStatus('READY TO TRANSMIT // ' + fileInput.files[0].name);
+      if (hasFile && !isUploading) setStatus('Bereit für: ' + fileInput.files[0].name);
     }
 
     async function connectSerial() {
       if (!('serial' in navigator)) {
-        setStatus('WEB SERIAL UNSUPPORTED // USE CHROME OR EDGE ON DESKTOP');
+        setStatus('WebSerial läuft hier nicht • Nimm am besten Chrome oder Edge auf dem PC');
         return;
       }
 
@@ -357,7 +351,7 @@
       }
 
       try {
-        setStatus('SELECT SERIAL PORT IN PROMPT...');
+        setStatus('Wähle gleich den Port im Fenster aus...');
         port = await navigator.serial.requestPort();
         await port.open({ baudRate: 115200 });
 
@@ -369,16 +363,16 @@
         readPipeClosed = port.readable.pipeTo(textDecoder.writable).catch(() => {});
         reader = textDecoder.readable.getReader();
 
-        document.getElementById('connectBtn').innerText = 'Sever USB Link';
+        document.getElementById('connectBtn').innerText = 'Disconnect';
         document.getElementById('gallerySection').style.display = 'block';
         onFileSelected();
-        setStatus('LINK ACTIVE // QUERYING DATABANK...');
+        setStatus('Verbunden • Lade Bilder von der SD-Karte...');
 
         readSerialLoop();
         await sendJson({ cmd: 'list' });
       } catch (err) {
         await cleanupPortState();
-        setStatus('LINK ABORTED // ' + (err && err.message ? err.message : err));
+        setStatus('Hat nicht geklappt oder abgebrochen: ' + (err && err.message ? err.message : err));
       }
     }
 
@@ -399,14 +393,14 @@
 
     async function disconnectSerial() {
       await cleanupPortState();
-      document.getElementById('connectBtn').innerText = 'Link ESP32-S3 Unit';
+      document.getElementById('connectBtn').innerText = 'Connect ESP32-S3';
       document.getElementById('gallerySection').style.display = 'none';
       document.getElementById('uploadBtn').disabled = true;
-      setStatus('LINK OFFLINE // AWAITING USB SERIAL HANDSHAKE');
+      setStatus('Getrennt • Bis zum nächsten Mal!');
     }
 
     async function sendJson(obj) {
-      if (!writer) throw new Error('USB link not active');
+      if (!writer) throw new Error('Nicht verbunden');
       await writer.write(JSON.stringify(obj) + '\n');
     }
 
@@ -441,10 +435,10 @@
       } catch (err) {
         if (port) {
           await cleanupPortState();
-          document.getElementById('connectBtn').innerText = 'Link ESP32-S3 Unit';
+          document.getElementById('connectBtn').innerText = 'Connect ESP32-S3';
           document.getElementById('gallerySection').style.display = 'none';
           document.getElementById('uploadBtn').disabled = true;
-          setStatus('LINK LOST // ' + (err && err.message ? err.message : err));
+          setStatus('Verbindung unterbrochen: ' + (err && err.message ? err.message : err));
         }
       }
     }
@@ -455,7 +449,7 @@
       const active = (data && data.active) || '';
 
       if (files.length === 0) {
-        listEl.innerHTML = '<p class="hint">No projection files stored on /sdcard.</p>';
+        listEl.innerHTML = '<p class="hint">Noch keine Bilder auf der SD-Karte — lad oben einfach eins hoch!</p>';
         return;
       }
 
@@ -472,7 +466,7 @@
         if (isActive) {
           const tag = document.createElement('span');
           tag.className = 'active-tag';
-          tag.textContent = 'PROJECTING';
+          tag.textContent = 'aktiv';
           nameSpan.appendChild(tag);
         }
 
@@ -492,7 +486,7 @@
 
         const showBtn = document.createElement('button');
         showBtn.className = 'show-btn';
-        showBtn.textContent = 'Project';
+        showBtn.textContent = 'Show';
         showBtn.onclick = () => selectImage(item.path, parseInt(sel.value, 10));
 
         const renBtn = document.createElement('button');
@@ -502,7 +496,7 @@
 
         const delBtn = document.createElement('button');
         delBtn.className = 'del-btn';
-        delBtn.textContent = 'Purge';
+        delBtn.textContent = 'Delete';
         delBtn.onclick = () => deleteImage(item.path);
 
         controls.appendChild(sel);
@@ -518,15 +512,15 @@
     function fileToBaselineJpegBlob(file, maxDim = 480, quality = 0.85) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Failed to read file'));
+        reader.onerror = () => reject(new Error('Datei konnte nicht gelesen werden'));
         reader.onload = () => {
           const img = new Image();
-          img.onerror = () => reject(new Error('Browser could not decode image'));
+          img.onerror = () => reject(new Error('Bildformat konnte nicht geladen werden'));
           img.onload = () => {
             let w = img.naturalWidth || img.width;
             let h = img.naturalHeight || img.height;
             if (!w || !h) {
-              reject(new Error('Invalid dimensions'));
+              reject(new Error('Ungültige Bildgröße'));
               return;
             }
             if (w > maxDim || h > maxDim) {
@@ -542,7 +536,7 @@
             ctx.fillRect(0, 0, w, h);
             ctx.drawImage(img, 0, 0, w, h);
             c.toBlob(blob => {
-              if (!blob) reject(new Error('JPEG encoding failed'));
+              if (!blob) reject(new Error('JPG-Umwandlung fehlgeschlagen'));
               else resolve(blob);
             }, 'image/jpeg', quality);
           };
@@ -555,7 +549,7 @@
     function blobToBase64(blob) {
       return new Promise((resolve, reject) => {
         const r = new FileReader();
-        r.onerror = () => reject(new Error('Base64 encoding failed'));
+        r.onerror = () => reject(new Error('Kodierung fehlgeschlagen'));
         r.onload = () => {
           const parts = String(r.result || '').split(',');
           resolve(parts[1] || '');
@@ -565,45 +559,45 @@
     }
 
     async function setOrientation(path, rot) {
-      setStatus('CALIBRATING ORIENTATION // ' + path);
+      setStatus('Drehe ' + path + '...');
       try {
         await sendJson({ cmd: 'rotate', file: path, rot });
       } catch (e) {
-        setStatus('ORIENTATION UPDATE FAILED');
+        setStatus('Drehen hat nicht geklappt.');
       }
     }
 
     async function selectImage(path, rot) {
-      setStatus('ROUTING FRAME TO DISPLAY // ' + path);
+      setStatus('Zeige ' + path + '...');
       try {
         await sendJson({ cmd: 'select', file: path, rot });
       } catch (e) {
-        setStatus('FRAME ROUTING FAILED');
+        setStatus('Anzeigen hat nicht geklappt.');
       }
     }
 
     async function renameImage(oldPath) {
       const currentName = oldPath.replace(/^\//, '');
-      const nextName = prompt('Enter new filename (.jpg, .png, or .bmp):', currentName);
+      const nextName = prompt('Neuer Dateiname (.jpg, .png oder .bmp):', currentName);
       if (!nextName) return;
       const clean = nextName.trim().replace(/^\/+/, '');
       if (!clean) return;
 
-      setStatus('RENAMING RECORD // ' + oldPath);
+      setStatus('Benenne ' + oldPath + ' um...');
       try {
         await sendJson({ cmd: 'rename', from: oldPath, to: '/' + clean });
       } catch (e) {
-        setStatus('RENAME FAILED');
+        setStatus('Umbenennen hat nicht geklappt.');
       }
     }
 
     async function deleteImage(path) {
-      if (!confirm('Purge ' + path + ' from /sdcard?')) return;
-      setStatus('PURGING RECORD // ' + path);
+      if (!confirm(path + ' wirklich von der SD-Karte löschen?')) return;
+      setStatus('Lösche ' + path + '...');
       try {
         await sendJson({ cmd: 'delete', file: path });
       } catch (e) {
-        setStatus('PURGE FAILED');
+        setStatus('Löschen hat nicht geklappt.');
       }
     }
 
@@ -614,19 +608,19 @@
       const file = fileInput.files[0];
       isUploading = true;
       document.getElementById('uploadBtn').disabled = true;
-      setStatus('ENCODING BASELINE JPEG FRAME...');
+      setStatus('Mach das Bild kurz zu jpg...');
 
       try {
         const outName = (file.name || 'upload.jpg').replace(/\.[^.]+$/, '') + '.jpg';
         const payload = await fileToBaselineJpegBlob(file, 480, 0.85);
         const b64 = await blobToBase64(payload);
 
-        setStatus('INITIATING USB STREAM...');
+        setStatus('Starte Übertragung...');
         await sendJson({ cmd: 'upload_start', name: outName });
 
         const totalLen = b64.length;
         for (let offset = 0, chunkNum = 0; offset < totalLen; offset += CHUNK_SIZE, chunkNum++) {
-          if (!writer) throw new Error('USB link severed mid-transfer');
+          if (!writer) throw new Error('Während des Uploads getrennt');
           const chunk = b64.slice(offset, offset + CHUNK_SIZE);
           await sendJson({ cmd: 'upload_chunk', data: chunk });
 
@@ -635,14 +629,14 @@
           }
 
           const pct = Math.min(100, Math.round(((offset + chunk.length) / Math.max(1, totalLen)) * 100));
-          setStatus('TRANSMITTING PACKETS... ' + pct + '%');
+          setStatus('Schicke rüber... ' + pct + '%');
         }
 
-        setStatus('COMMITTING TO /SDCARD...');
+        setStatus('Speichere auf der SD-Karte...');
         await sendJson({ cmd: 'upload_end' });
         fileInput.value = '';
       } catch (e) {
-        setStatus('TRANSFER ERROR // ' + (e && e.message ? e.message : e));
+        setStatus('Upload fehlgeschlagen: ' + (e && e.message ? e.message : e));
       } finally {
         isUploading = false;
         onFileSelected();
