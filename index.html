@@ -387,6 +387,22 @@
         }
       }
     }
+    let brightnessTimer = null;
+
+  function onBrightnessInput(rawVal) {
+    const val = Math.max(0, Math.min(255, parseInt(rawVal, 10) || 0));
+    document.getElementById('brightVal').innerText = String(val);
+
+    displayIsOn = val > 0;
+    updatePowerButtonUI();
+
+    clearTimeout(brightnessTimer);
+    brightnessTimer = setTimeout(async () => {
+    try {
+      await sendJson({ cmd: 'brightness', value: val });
+    } catch (_) {}
+  }, 80);
+}
 
     function onFileSelected() {
       const fileInput = document.getElementById('fileInput');
